@@ -1,0 +1,11 @@
+{
+  "collected_from_api": 2798,
+  "published_to_kafka": 2798,
+  "consumed_from_kafka": 2798,
+  "valid_records": 2795,
+  "invalid_records_real": 3,
+  "test_records_rejected": 3,
+  "after_cleaning": 2774,
+  "stored_in_sqlite": 2774,
+  "second_load_changed_data": false
+}

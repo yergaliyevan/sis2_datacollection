@@ -1,0 +1,120 @@
+
+===== 1. API collection =====
+[API] collecting KBTU works from https://api.openalex.org/works
+  page 1: got 200 / 2798 works
+  page 2: got 400 / 2798 works
+  page 3: got 600 / 2798 works
+  page 4: got 800 / 2798 works
+  page 5: got 1000 / 2798 works
+  page 6: got 1200 / 2798 works
+  page 7: got 1400 / 2798 works
+  page 8: got 1600 / 2797 works
+  page 9: got 1800 / 2797 works
+  page 10: got 2000 / 2797 works
+  page 11: got 2200 / 2797 works
+  page 12: got 2400 / 2798 works
+  page 13: got 2600 / 2797 works
+  page 14: got 2798 / 2798 works
+[API] collected 2798 records, saved to raw_data.json and raw_data.csv
+
+===== 2. Kafka =====
+[Producer] 2798 records loaded from raw_data.csv
+[Producer] topic 'kbtu_publications' already exists
+[Producer] published: 2798, failed: 0
+[Consumer] listening to 'kbtu_publications'...
+[Consumer] got end message (producer sent 2798)
+[Consumer] consumed: 2798, bad messages: 0
+[Consumer] saved to consumed_data.csv
+
+===== 3. Validation =====
+[Validator] 2798 records received from Kafka
+[Validator] added 3 test records -> checking 2801 rows
+[Validator] valid: 2795, invalid: 6 (3 real + 3 test records)
+   W4405657309: title -> not_nullable (value: missing)
+   W3102031271: publication_date -> not_nullable (value: missing); publication_year -> not_nullable (value: missing)
+   W3105320753: publication_date -> not_nullable (value: missing); publication_year -> not_nullable (value: missing)
+   W000000001: row -> publication_date year != publication_year (value: year and date don't match); type -> unknown work type (value: blog-post); publication_year -> in_range(2001, 2026) (value: 1990)
+   W000000002: authors_count -> greater_than_or_equal_to(1) (value: 0); cited_by_count -> greater_than_or_equal_to(0) (value: -5); oa_status -> unknown oa status (value: free)
+   TEST-3: language -> str_length(2, 2) (value: english); publication_date -> not a real date (value: 2025-02-30); work_id -> str_matches('^W\d+$') (value: TEST-3)
+
+===== 4. Cleaning =====
+[Cleaner] 2795 valid records loaded
+[Cleaner] missing values before:
+doi            65
+language        1
+field          12
+domain         12
+source_name    53
+source_type    53
+[Cleaner] duplicates removed: 0 by id, 21 by title+year
+[Cleaner] NumPy: mean citations 8.39, median 2, std 19.49, 95th percentile 37
+[Cleaner] filter: 207 open access articles since 2021 with 10+ citations
+[Cleaner] top 5 fields:
+                   works  mean_citations  median_citations  oa_share  avg_authors
+field                                                                            
+Computer Science     386            5.20               1.0      0.62         3.18
+Materials Science    341            7.51               3.0      0.69         6.61
+Engineering          321            7.28               2.0      0.58         4.71
+Mathematics          222            7.22               3.0      0.58         2.39
+Energy               220           16.47               4.5      0.57         5.91
+[Cleaner] pivot table shape (22, 6), melted back to (132, 3)
+[Cleaner] 2774 clean records saved to clean_data.csv
+
+===== 5. SQLite (loading 2 times) =====
+[Loader] 2774 clean records to load into output.db
+[Loader] rows before: 0, inserted now: 2774, rows after: 2774
+[Loader] 2774 clean records to load into output.db
+[Loader] rows before: 2774, inserted now: 0, rows after: 2774
+after 1st load: (2774, 23277, 13213), after 2nd load: (2774, 23277, 13213)
+idempotency OK
+[Loader] verification queries:
+   total rows: 2774
+   duplicate work_id: 0
+   rows with NULL title or year: 0
+   year range: 2005 - 2026
+   total citations: 23277
+            type  works  avg_citations
+         article   2126           9.29
+conference paper    397           4.12
+    book chapter     79           4.89
+        preprint     74           1.61
+          review     44          29.52
+
+===== 6. EDA =====
+[EDA] shape: (2774, 24)
+[EDA] data types:
+str               12
+int64              9
+float64            2
+datetime64[us]     1
+[EDA] numeric stats:
+       cited_by_count  referenced_works_count  authors_count  countries_count  citations_per_year
+count         2774.00                 2774.00        2774.00          2774.00             2774.00
+mean             8.39                   27.97           4.76             1.78                1.77
+std             19.50                   29.02           5.73             3.29                4.05
+min              0.00                    0.00           1.00             1.00                0.00
+25%              0.00                    9.00           2.00             1.00                0.00
+50%              2.00                   20.00           4.00             1.00                0.40
+75%              8.00                   39.00           6.00             2.00                1.83
+max            315.00                  265.00         100.00            85.00               63.00
+[EDA] languages: {'en': 2627, 'ru': 108, 'kk': 22, 'uk': 4}
+[EDA] open access share: 64.7%
+[EDA] international collaborations: 42.0%
+[EDA] citation levels: {'1-9': 1118, '0': 1043, '10-49': 513, '50+': 100}
+[EDA] articles 2005-2024, local (0) vs international (1):
+                  count   mean  median
+is_international                      
+0                   672   7.57     2.0
+1                   652  19.88    10.0
+[EDA] 4 charts saved to figures/
+
+===== PIPELINE SUMMARY =====
+collected_from_api           2798
+published_to_kafka           2798
+consumed_from_kafka          2798
+valid_records                2795
+invalid_records_real         3
+test_records_rejected        3
+after_cleaning               2774
+stored_in_sqlite             2774
+second_load_changed_data     False

@@ -1,0 +1,7 @@
+# one Kafka broker in KRaft mode (no Zookeeper needed)
+services:
+  kafka:
+    image: apache/kafka:4.1.1
+    container_name: kafka
+    ports:
+      - "9092:9092"

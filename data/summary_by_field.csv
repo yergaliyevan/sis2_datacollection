@@ -1,0 +1,27 @@
+field,works,mean_citations,median_citations,oa_share,avg_authors
+Computer Science,386,5.2,1.0,0.62,3.18
+Materials Science,341,7.51,3.0,0.69,6.61
+Engineering,321,7.28,2.0,0.58,4.71
+Mathematics,222,7.22,3.0,0.58,2.39
+Energy,220,16.47,4.5,0.57,5.91
+Chemistry,180,7.97,2.5,0.62,6.2
+Social Sciences,167,5.6,1.0,0.78,2.88
+"Business, Management and Accounting",139,8.14,1.0,0.75,3.17
+Environmental Science,133,9.59,1.0,0.63,5.59
+Physics and Astronomy,119,6.23,3.0,0.64,5.04
+Earth and Planetary Sciences,88,10.45,1.5,0.62,4.38
+"Economics, Econometrics and Finance",82,8.5,1.0,0.72,4.05
+Chemical Engineering,60,24.52,3.5,0.55,6.53
+Decision Sciences,60,11.72,2.0,0.77,2.87
+Medicine,57,6.46,3.0,0.58,5.19
+Agricultural and Biological Sciences,49,7.33,0.0,0.84,5.84
+Arts and Humanities,34,7.47,2.0,0.65,3.18
+Psychology,30,14.7,1.0,0.8,17.9
+"Pharmacology, Toxicology and Pharmaceutics",24,8.38,1.0,0.67,4.5
+Neuroscience,17,2.0,0.0,0.82,10.29
+Unknown,12,0.0,0.0,1.0,2.0
+Immunology and Microbiology,10,4.1,2.5,1.0,9.7
+Health Professions,9,4.11,2.0,0.44,2.89
+"Biochemistry, Genetics and Molecular Biology",8,10.12,5.5,0.5,6.0
+Nursing,4,1.5,0.5,0.75,4.0
+Dentistry,2,8.0,8.0,1.0,3.5
